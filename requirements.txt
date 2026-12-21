@@ -1,0 +1,8 @@
+numpy==2.2.6
+opencv-python-headless==4.11.0.86
+lpips==0.1.4
+Pillow>=10
+plyfile==1.0.3
+ninja
+setuptools<81
+wheel

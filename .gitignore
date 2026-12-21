@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+.venv/
+.idea/
+.vscode/
+/data/
+/output/
+/renders/
+*.pt
+*.pth
+*.dump
+*.log
