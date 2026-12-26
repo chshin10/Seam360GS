@@ -20,7 +20,7 @@ Both versions of Seam360GS use the same reconstruction method, training objectiv
 - **`main` / `fast`** — Use `main` for everyday training and rendering. The `fast` branch preserves the accelerated release.
 - **`iccv2025`** — Use the original implementation to reproduce the ICCV 2025 experiments.
 
-> **2.6× training speedup** across four scenes on an RTX 3090 Ti. Total training time fell from 277.3 to 106.4 minutes, with PSNR differences within 0.08 dB on every scene. [See the benchmark](#training-speed).
+> **Roughly 2–2.5× faster training** as a conservative estimate based on [four benchmark scenes](#training-speed).
 
 | Feature | Original (`iccv2025`) | Accelerated (`main`, `fast`) |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Both versions of Seam360GS use the same reconstruction method, training objectiv
 | Default training steps | 32,000 | 32,000 |
 | Training objectives | Original losses and masks | Same losses and masks |
 | Rendering quality | Reference | Comparable |
-| Training speed | 1× | **~2.6×** |
+| Training speed | 1× | **~2–2.5×** |
 | Compatible with checkpoints from either version | ✓ | ✓ |
 
 Small differences in floating-point arithmetic can affect the final model.
@@ -203,9 +203,8 @@ We trained each scene once per version for 32,000 steps on the same NVIDIA RTX 3
 | Ricoh360 | bricks | 101.7 | 32.5 | 3.13× | −0.080 |
 | 360Roam | canteen | 43.9 | 18.3 | 2.40× | +0.052 |
 | 360Roam | bar | 75.8 | 26.9 | 2.82× | −0.025 |
-| **Total** | **4 scenes** | **277.3** | **106.4** | **2.61×** | — |
 
-Totals use unrounded times. These paired runs are separate from the 21-scene validation below.
+These paired runs are separate from the 21-scene validation below.
 
 ## Local validation
 
