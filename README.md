@@ -17,13 +17,22 @@ Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas f
 
 ## Which version should I use?
 
-| Branch | Purpose |
-| --- | --- |
-| `main` | Recommended for training and rendering. Uses the accelerated implementation. |
-| `fast` | Snapshot of the accelerated release. |
-| `iccv2025` | Original public implementation of the ICCV 2025 paper. |
+Both versions of Seam360GS use the same reconstruction method, training objectives, and evaluation protocol.
 
-The accelerated implementation rotates each point directly and reuses CUDA memory for similarly sized buffers. Both versions use the same 32,000-step schedule, dataset masks and checkpoint format. Small differences in floating-point arithmetic can change the final model.
+- **`main` / `fast`** — Use `main` for everyday training and rendering. The `fast` branch preserves the accelerated release.
+- **`iccv2025`** — Use the original implementation to reproduce the ICCV 2025 experiments.
+
+| Feature | Original (`iccv2025`) | Accelerated (`main`, `fast`) |
+| --- | --- | --- |
+| Camera rotation | Builds a rotation matrix per point | Applies rotations directly to each point |
+| GPU memory management | Default PyTorch allocator settings | Reuses similarly sized buffers and releases unused cache |
+| Default training steps | 32,000 | 32,000 |
+| Training objectives | Original losses and masks | Same losses and masks |
+| Rendering quality | Reference | Comparable |
+| Training speed | 1× | **~2.6×** |
+| Compatible with checkpoints from either version | ✓ | ✓ |
+
+We measured the speedup across four scenes on a single RTX 3090 Ti. Small differences in floating-point arithmetic can affect the final model. See [Training speed](#training-speed) for per-scene results.
 
 ## Rendered results
 
