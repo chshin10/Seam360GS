@@ -17,8 +17,8 @@ Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas f
 
 Both versions of Seam360GS use the same reconstruction method, training objectives, and evaluation protocol.
 
-- **`main` / `fast`** — Use `main` for everyday training and rendering. The `fast` branch preserves the accelerated release.
-- **`iccv2025`** — Use the original implementation to reproduce the ICCV 2025 experiments.
+- **`iccv2025`** — The original implementation of Seam360GS, released for reproducing the results reported in our ICCV 2025 paper.
+- **`main` / `fast`** — An optimized implementation of Seam360GS that achieves approximately **2–2.5× faster training** while maintaining rendering quality within **0.08 dB PSNR** of the original implementation on four benchmark scenes.
 
 > 🚀 **Approximately 2–2.5× faster training** with PSNR differences within 0.08 dB on [four benchmark scenes](#training-speed) — *bricks* and *center* (Ricoh360), *bar* and *canteen* (360Roam).
 
