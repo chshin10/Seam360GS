@@ -7,7 +7,7 @@ Changha Shin, Woong Oh Cho, Seon Joo Kim · Yonsei University · ICCV 2025
 
 Official implementation of **Seam360GS** (ICCV 2025).
 
-> **2.6? training speedup** across four scenes on an RTX 3090 Ti. Total training time fell from 277.3 to 106.4 minutes, with PSNR differences within 0.08 dB on every scene. [See the benchmark](#training-speed).
+> **2.6× training speedup** across four scenes on an RTX 3090 Ti. Total training time fell from 277.3 to 106.4 minutes, with PSNR differences within 0.08 dB on every scene. [See the benchmark](#training-speed).
 
 Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas from new viewpoints. A dual-lens camera stitches two fisheye images into a single panorama. Where the lenses disagree, letters can split and straight edges can bend. Seam360GS models the two lenses during training so these stitching errors are less likely to appear in new views.
 
@@ -188,13 +188,13 @@ python scripts/summarize_results.py output/*/evaluation/results.json
 
 We trained each scene once per version for 32,000 steps on the same NVIDIA RTX 3090 Ti, using identical input data and splits. Times cover the training loop and exclude evaluation. Speedup is the original time divided by the accelerated time. The last column shows accelerated minus original PSNR.
 
-| Dataset | Scene | `iccv2025` (min) | `fast` (min) | Speedup | ? PSNR (dB) |
+| Dataset | Scene | `iccv2025` (min) | `fast` (min) | Speedup | Δ PSNR (dB) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Ricoh360 | center | 55.8 | 28.7 | 1.95? | +0.015 |
-| Ricoh360 | bricks | 101.7 | 32.5 | 3.13? | ?0.080 |
-| 360Roam | canteen | 43.9 | 18.3 | 2.40? | +0.052 |
-| 360Roam | bar | 75.8 | 26.9 | 2.82? | ?0.025 |
-| **Total** | **4 scenes** | **277.3** | **106.4** | **2.61?** | ? |
+| Ricoh360 | center | 55.8 | 28.7 | 1.95× | +0.015 |
+| Ricoh360 | bricks | 101.7 | 32.5 | 3.13× | −0.080 |
+| 360Roam | canteen | 43.9 | 18.3 | 2.40× | +0.052 |
+| 360Roam | bar | 75.8 | 26.9 | 2.82× | −0.025 |
+| **Total** | **4 scenes** | **277.3** | **106.4** | **2.61×** | — |
 
 Totals use unrounded times. These paired runs are separate from the 21-scene validation below.
 
@@ -202,7 +202,7 @@ Totals use unrounded times. These paired runs are separate from the 21-scene val
 
 We trained one model per scene for 32,000 steps on an RTX 3090 Ti using direct point rotations. The table reports the unweighted mean of the scene scores. Training time is the mean per scene. These are local runs, and the paper reports its own measurements in [Tables 6 and 7](https://arxiv.org/pdf/2508.20080#page=12).
 
-| Dataset | Scenes | Test views | PSNR (dB) ? | SSIM ? | LPIPS (AlexNet) ? | Training time |
+| Dataset | Scenes | Test views | PSNR (dB) ↑ | SSIM ↑ | LPIPS (AlexNet) ↓ | Training time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ricoh360 | 11 | 550 | 26.885 | 0.8521 | 0.1070 | 30.2 min |
 | 360Roam | 10 | 353 | 26.186 | 0.8302 | 0.1432 | 21.7 min |
