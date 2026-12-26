@@ -18,11 +18,11 @@ Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas f
 Both versions of Seam360GS use the same reconstruction method, training objectives, and evaluation protocol.
 
 - **`iccv2025`** — The original implementation of Seam360GS, released for reproducing the results reported in our ICCV 2025 paper.
-- **`main` / `fast`** — An optimized implementation of Seam360GS that achieves **1.95–3.13× faster training** while maintaining rendering quality within **0.08 dB PSNR** of the original implementation on four benchmark scenes.
+- **`main` / `iccv2025_accelerated`** — An optimized implementation of Seam360GS that achieves **1.95–3.13× faster training** while maintaining rendering quality within **0.08 dB PSNR** of the original implementation on four benchmark scenes.
 
 > 🚀 **1.95–3.13× faster training** with PSNR differences within 0.08 dB on [four benchmark scenes](#training-speed) — *bricks* and *center* (Ricoh360), *bar* and *canteen* (360Roam).
 
-| Feature | Original (`iccv2025`) | Accelerated (`main`, `fast`) |
+| Feature | Original (`iccv2025`) | Accelerated (`main`, `iccv2025_accelerated`) |
 | --- | --- | --- |
 | Camera rotation | Builds a rotation matrix per point | Applies rotations directly to each point |
 | GPU memory management | Default PyTorch allocator settings | Reuses similarly sized buffers and releases unused cache |
@@ -197,7 +197,7 @@ python scripts/summarize_results.py output/*/evaluation/results.json
 
 We trained each scene once per version for 32,000 steps on the same NVIDIA RTX 3090 Ti, using identical input data and splits. Times cover the training loop and exclude evaluation. Speedup is the original time divided by the accelerated time. The last column shows accelerated minus original PSNR.
 
-| Dataset | Scene | `iccv2025` (min) | `fast` (min) | Speedup | Δ PSNR (dB) |
+| Dataset | Scene | `iccv2025` (min) | `iccv2025_accelerated` (min) | Speedup | Δ PSNR (dB) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Ricoh360 | center | 55.8 | 28.7 | 1.95× | +0.015 |
 | Ricoh360 | bricks | 101.7 | 32.5 | 3.13× | −0.080 |
