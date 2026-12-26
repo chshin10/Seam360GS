@@ -20,7 +20,7 @@ Both versions of Seam360GS use the same reconstruction method, training objectiv
 - **`main` / `fast`** — Use `main` for everyday training and rendering. The `fast` branch preserves the accelerated release.
 - **`iccv2025`** — Use the original implementation to reproduce the ICCV 2025 experiments.
 
-> **Roughly 2–2.5× faster training** as a conservative estimate based on [four benchmark scenes](#training-speed).
+> 🚀 **Approximately 2–2.5× faster training** with PSNR differences within 0.08 dB on [four benchmark scenes](#training-speed) — *bricks* and *center* (Ricoh360), *bar* and *canteen* (360Roam).
 
 | Feature | Original (`iccv2025`) | Accelerated (`main`, `fast`) |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ Both versions of Seam360GS use the same reconstruction method, training objectiv
 | GPU memory management | Default PyTorch allocator settings | Reuses similarly sized buffers and releases unused cache |
 | Default training steps | 32,000 | 32,000 |
 | Training objectives | Original losses and masks | Same losses and masks |
-| Rendering quality | Reference | Comparable |
+| Rendering quality | Reference | PSNR difference ≤ 0.08 dB |
 | Training speed | 1× | **~2–2.5×** |
 | Compatible with checkpoints from either version | ✓ | ✓ |
 
