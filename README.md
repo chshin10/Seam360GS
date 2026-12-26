@@ -13,7 +13,7 @@ Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas f
 
 *Figure 1 from [our paper](https://arxiv.org/pdf/2508.20080#page=1). Compare the lettering in red and the desk edge in green. The top row shows a camera capture and the bottom row shows a novel view rendered by Seam360GS.*
 
-## Which version should I use?
+## Which branch should I use?
 
 Both versions of Seam360GS use the same reconstruction method, training objectives, and evaluation protocol.
 
