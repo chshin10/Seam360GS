@@ -5,11 +5,7 @@ Changha Shin, Woong Oh Cho, Seon Joo Kim · Yonsei University · ICCV 2025
 
 [Paper and supplement](https://arxiv.org/pdf/2508.20080) · [Results](#rendered-results) · [Method](#how-it-works) · [Installation](#build) · [Datasets](#dataset-downloads) · [Evaluation](#evaluate-a-checkpoint)
 
-This repository contains the official implementation of Seam360GS (ICCV 2025).
-
-**Seam360GS-Fast** is the default implementation on `main`. The `fast` branch marks the accelerated release. For the original ICCV 2025 implementation, use `git switch iccv2025`.
-
-The accelerated version applies camera rotations directly to each point and groups similarly sized CUDA allocations for reuse. Training checks reserved memory every 100 steps and releases unused cache when reservations exceed 8 GiB. This threshold is not a memory limit. The 32,000-step training schedule, dataset masks and checkpoint format are unchanged. Floating-point rounding can lead to different training trajectories.
+Official implementation of **Seam360GS** (ICCV 2025).
 
 Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas from new viewpoints. A dual-lens camera stitches two fisheye images into a single panorama. Where the lenses disagree, letters can split and straight edges can bend. Seam360GS models the two lenses during training so these stitching errors are less likely to appear in new views.
 
@@ -17,9 +13,19 @@ Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas f
 
 *Figure 1 from [our paper](https://arxiv.org/pdf/2508.20080#page=1). Compare the lettering in red and the desk edge in green. The top row shows a camera capture and the bottom row shows a novel view rendered by Seam360GS.*
 
+## Which version should I use?
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | Recommended for training and rendering. Uses the accelerated implementation. |
+| `fast` | Snapshot of the accelerated release. |
+| `iccv2025` | Original public implementation of the ICCV 2025 paper. |
+
+The accelerated implementation rotates each point directly and reuses CUDA memory for similarly sized buffers. Both versions use the same 32,000-step schedule, dataset masks and checkpoint format. Small differences in floating-point arithmetic can change the final model.
+
 ## Rendered results
 
-For each scene below, we show the held-out view with the highest PSNR at 32,000 steps. Scores are computed on floating-point renders before PNG export. Click any panorama for the full-resolution render.
+These examples come from the original release. Each shows the highest-PSNR held-out view for its scene at 32,000 steps. Scores are computed on floating-point renders before PNG export. Click any panorama for the full-resolution render.
 
 | Ricoh360 · Outdoor | 360Roam · Indoor |
 | --- | --- |
@@ -28,7 +34,7 @@ For each scene below, we show the held-out view with the highest PSNR at 32,000 
 | [![Footbridge and city skyline](assets/bridge.png)](assets/bridge.png) | [![Bar counter, shelves and stools](assets/bar.png)](assets/bar.png) |
 | **bridge** · view `119` · 25.81 dB | **bar** · view `1_0017` · 27.32 dB |
 
-[See per-scene scores](#local-validation) or [render a checkpoint](#train-and-render).
+[See validation results](#local-validation) or [render a checkpoint](#train-and-render).
 
 ## How it works
 
@@ -49,6 +55,7 @@ Tested with Linux under WSL 2, Python 3.10, PyTorch 2.6.0+cu124, CUDA Toolkit 12
 ```bash
 git clone https://github.com/chshin10/Seam360GS.git
 cd Seam360GS
+# Optional: git switch iccv2025
 conda env create -f environment.yml
 conda activate seam360gs
 bash scripts/install.sh
@@ -87,7 +94,7 @@ Pass the extracted scene directory to training.
     scene.ply
 ```
 
-The loader reads the train and test lists and camera-to-world matrices from the JSON file. It resizes panoramas to 1520 x 760 using OpenCV area interpolation. No COLMAP conversion or separate split files are required. A scene-named point cloud such as `library.ply` is also supported. Use `center` for the paper evaluation. The archive also contains `center1`.
+The loader reads the train and test lists and camera-to-world matrices from the JSON file. It resizes panoramas to 1520 x 760 using OpenCV area interpolation. No COLMAP conversion or separate split files are required. A scene-named point cloud such as `library.ply` is also supported. Use `center` for the paper evaluation. Some downloads also include `center1`, which is outside the paper split.
 
 ```bash
 python train.py --dataset 360roam -s data/360Roam_dataset/bar -m output/bar
@@ -146,7 +153,7 @@ python render.py -s data/Ricoh360/bridge --checkpoint output/bridge/model_32000.
 
 The default run uses 32,000 iterations. Add `--save-at 7000 15000` to write intermediate inference checkpoints during the same run. For a short installation check, pass `--iterations 305` and use `model_305.pt`. The checkpoint stores inference parameters and the view split. It omits Adam state. Use a new output directory for each run.
 
-For all ten 360Roam paper scenes, use the following command. Both batch scripts check existing checkpoints and scores before reuse. Use a new output directory when changing data or settings. View IDs alone cannot detect changes to image contents. If evaluation was interrupted, move the incomplete `eval32000` directory aside before retrying. Keep the checkpoint to skip retraining. Saving checkpoints and scores requires a filesystem that supports hard links.
+For all ten 360Roam paper scenes, use the following command. Both batch scripts check existing checkpoints and scores before reuse. Use a new output directory when changing data or settings. View IDs alone cannot detect changes to image contents. If evaluation was interrupted, move the incomplete `eval32000` directory aside before retrying. Keep the checkpoint to skip retraining. Save checkpoints and scores on a filesystem that supports hard links. The writer links a completed temporary file to its final name in the same directory, then removes the temporary name. This prevents accidental overwrites.
 
 ```bash
 bash scripts/run_360roam.sh data/360Roam_dataset output/360roam
@@ -177,19 +184,16 @@ python scripts/summarize_results.py output/*/evaluation/results.json
 
 ## Local validation
 
-We trained the following scenes for 32,000 steps using a development snapshot. Re-evaluating those checkpoints with the release code reproduced the scores for all 294 test views.
+We trained one model per scene for 32,000 steps on an RTX 3090 Ti using direct point rotations. The table reports the unweighted mean of the scene scores. Training time is the mean per scene. These are local runs, and the paper reports its own measurements in [Tables 6 and 7](https://arxiv.org/pdf/2508.20080#page=12).
 
-| Dataset | Scene | Test views | PSNR (dB) | SSIM | LPIPS (AlexNet) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Ricoh360 | bridge | 50 | 23.970 | 0.8175 | 0.1083 |
-| Ricoh360 | bricks | 50 | 26.319 | 0.8817 | 0.0803 |
-| Ricoh360 | center | 50 | 30.758 | 0.9125 | 0.0776 |
-| 360Roam | bar | 51 | 23.203 | 0.8053 | 0.1565 |
-| 360Roam | cafe | 25 | 26.097 | 0.8592 | 0.1002 |
-| 360Roam | canteen | 22 | 22.978 | 0.7640 | 0.2048 |
-| 360Roam | center | 46 | 25.824 | 0.8220 | 0.1764 |
+| Dataset | Scenes | Test views | PSNR (dB) ? | SSIM ? | LPIPS (AlexNet) ? | Training time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ricoh360 | 11 | 550 | 26.885 | 0.8521 | 0.1070 | 30.2 min |
+| 360Roam | 10 | 353 | 26.186 | 0.8302 | 0.1432 | 21.7 min |
 
-These seven scenes cover a subset of the paper splits. Use the full scene lists in the batch scripts to compute dataset averages.
+The CUDA memory settings were introduced during validation. They were active for Ricoh360 `bricks` and all ten 360Roam scenes. The Ricoh360 `center` timing includes a pause for memory diagnostics.
+
+Training respects an existing PyTorch allocator configuration. By default, it groups similar allocation sizes and checks reserved memory every 100 steps. Above 8 GiB it releases unused cached blocks. Active tensors can still exceed this threshold.
 
 ## Citation
 

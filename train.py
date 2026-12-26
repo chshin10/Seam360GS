@@ -21,13 +21,15 @@ if __name__ == "__main__" and "PYTORCH_ALLOC_CONF" not in os.environ:
 import numpy as np
 import torch
 
-from seam360gs.storage import atomic_output
-
 from seam360gs.config import POSE_RATES
 from seam360gs.data import initialize, load_views
 from seam360gs.density import densify_and_prune
 from seam360gs.renderer import render
+from seam360gs.storage import atomic_output
 from seam360gs.training import image_loss, refinement_active, regularize_pose
+
+
+CACHE_TRIM_THRESHOLD_BYTES = 8 * 2**30
 
 
 def optimize(model, cameras, extent, dataset, iterations, save_at=(), save=None):
@@ -62,8 +64,7 @@ def optimize(model, cameras, extent, dataset, iterations, save_at=(), save=None)
         if step == 1 or step % 100 == 0 or step == iterations:
             print(f"Step {step}/{iterations}  loss {loss.item():.6f}  points {len(model.get_xyz)}")
         del result, loss
-        # Release unused blocks only when the allocator has reserved over 8 GiB.
-        if step % 100 == 0 and torch.cuda.memory_reserved() > 8 * 2**30:
+        if step % 100 == 0 and torch.cuda.memory_reserved() > CACHE_TRIM_THRESHOLD_BYTES:
             torch.cuda.empty_cache()
 
 
