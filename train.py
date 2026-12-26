@@ -9,9 +9,14 @@
 # For inquiries contact  george.drettakis@inria.fr
 #
 import argparse
+import os
 import random
 import time
 from pathlib import Path
+
+# Group similar rasterization buffer sizes before PyTorch initializes CUDA.
+if __name__ == "__main__" and "PYTORCH_ALLOC_CONF" not in os.environ:
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "roundup_power2_divisions:[256:8,>:4]")
 
 import numpy as np
 import torch
@@ -57,6 +62,9 @@ def optimize(model, cameras, extent, dataset, iterations, save_at=(), save=None)
         if step == 1 or step % 100 == 0 or step == iterations:
             print(f"Step {step}/{iterations}  loss {loss.item():.6f}  points {len(model.get_xyz)}")
         del result, loss
+        # Release unused blocks only when the allocator has reserved over 8 GiB.
+        if step % 100 == 0 and torch.cuda.memory_reserved() > 8 * 2**30:
+            torch.cuda.empty_cache()
 
 
 def main():

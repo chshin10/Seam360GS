@@ -13,20 +13,17 @@ import torch
 from torch.nn import functional as F
 
 
-def rotation_matrix(angles):
-    roll, pitch, yaw = angles.unbind(dim=1)
-    cr, sr = roll.cos(), roll.sin()
-    cp, sp = pitch.cos(), pitch.sin()
+def rotate_rows(local, angles):
+    """Apply row vectors to Rz @ Ry @ Rx without batched 3x3 matrices."""
+    roll, pitch, yaw = angles.unbind(1)
+    x, y, z = local.unbind(1)
     cy, sy = yaw.cos(), yaw.sin()
-    one, zero = torch.ones_like(roll), torch.zeros_like(roll)
-
-    def matrix(*entries):
-        return torch.stack(entries, dim=1).reshape(-1, 3, 3)
-
-    rx = matrix(one, zero, zero, zero, cr, -sr, zero, sr, cr)
-    ry = matrix(cp, zero, sp, zero, one, zero, -sp, zero, cp)
-    rz = matrix(cy, -sy, zero, sy, cy, zero, zero, zero, one)
-    return rz @ (ry @ rx)
+    cp, sp = pitch.cos(), pitch.sin()
+    cr, sr = roll.cos(), roll.sin()
+    x, y = x * cy + y * sy, y * cy - x * sy
+    x, z = x * cp - z * sp, x * sp + z * cp
+    y, z = y * cr + z * sr, z * cr - y * sr
+    return torch.stack((x, y, z), dim=1)
 
 
 def _project(xyz, center, basis, offset, field):
@@ -38,7 +35,7 @@ def _project(xyz, center, basis, offset, field):
     grid = torch.stack((lon, lat), dim=-1)[None, None]
     angles = F.grid_sample(field[:, :3], grid, padding_mode="border",
                            align_corners=False)[0, :, 0].T
-    rotated = (local.unsqueeze(1) @ rotation_matrix(angles)).squeeze(1)
+    rotated = rotate_rows(local, angles)
     return rotated @ basis.T + center, lat[:, None]
 
 

@@ -7,6 +7,10 @@ Changha Shin, Woong Oh Cho, Seon Joo Kim · Yonsei University · ICCV 2025
 
 This repository contains the official implementation of Seam360GS (ICCV 2025).
 
+**Seam360GS-Fast** is the default implementation on `main`. The `fast` branch marks the accelerated release. For the original ICCV 2025 implementation, use `git switch iccv2025`.
+
+The accelerated version applies camera rotations directly to each point and groups similarly sized CUDA allocations for reuse. Training checks reserved memory every 100 steps and releases unused cache when reservations exceed 8 GiB. This threshold is not a memory limit. The 32,000-step training schedule, dataset masks and checkpoint format are unchanged. Floating-point rounding can lead to different training trajectories.
+
 Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas from new viewpoints. A dual-lens camera stitches two fisheye images into a single panorama. Where the lenses disagree, letters can split and straight edges can bend. Seam360GS models the two lenses during training so these stitching errors are less likely to appear in new views.
 
 [![A stitched camera panorama above a Seam360GS novel view, with close-ups of a sign and a desk edge](assets/teaser.png)](assets/teaser.png)
