@@ -7,8 +7,6 @@ Changha Shin, Woong Oh Cho, Seon Joo Kim · Yonsei University · ICCV 2025
 
 Official implementation of **Seam360GS** (ICCV 2025).
 
-> **2.6× training speedup** across four scenes on an RTX 3090 Ti. Total training time fell from 277.3 to 106.4 minutes, with PSNR differences within 0.08 dB on every scene. [See the benchmark](#training-speed).
-
 Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas from new viewpoints. A dual-lens camera stitches two fisheye images into a single panorama. Where the lenses disagree, letters can split and straight edges can bend. Seam360GS models the two lenses during training so these stitching errors are less likely to appear in new views.
 
 [![A stitched camera panorama above a Seam360GS novel view, with close-ups of a sign and a desk edge](assets/teaser.png)](assets/teaser.png)
@@ -22,6 +20,8 @@ Both versions of Seam360GS use the same reconstruction method, training objectiv
 - **`main` / `fast`** — Use `main` for everyday training and rendering. The `fast` branch preserves the accelerated release.
 - **`iccv2025`** — Use the original implementation to reproduce the ICCV 2025 experiments.
 
+> **2.6× training speedup** across four scenes on an RTX 3090 Ti. Total training time fell from 277.3 to 106.4 minutes, with PSNR differences within 0.08 dB on every scene. [See the benchmark](#training-speed).
+
 | Feature | Original (`iccv2025`) | Accelerated (`main`, `fast`) |
 | --- | --- | --- |
 | Camera rotation | Builds a rotation matrix per point | Applies rotations directly to each point |
@@ -32,7 +32,7 @@ Both versions of Seam360GS use the same reconstruction method, training objectiv
 | Training speed | 1× | **~2.6×** |
 | Compatible with checkpoints from either version | ✓ | ✓ |
 
-We measured the speedup across four scenes on a single RTX 3090 Ti. Small differences in floating-point arithmetic can affect the final model. See [Training speed](#training-speed) for per-scene results.
+Small differences in floating-point arithmetic can affect the final model.
 
 ## Rendered results
 
