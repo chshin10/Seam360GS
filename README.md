@@ -18,9 +18,9 @@ Seam360GS learns a 3D scene from posed 360° photographs and renders panoramas f
 Both versions of Seam360GS use the same reconstruction method, training objectives, and evaluation protocol.
 
 - **`iccv2025`** — The original implementation of Seam360GS, released for reproducing the results reported in our ICCV 2025 paper.
-- **`main` / `fast`** — An optimized implementation of Seam360GS that achieves approximately **2–2.5× faster training** while maintaining rendering quality within **0.08 dB PSNR** of the original implementation on four benchmark scenes.
+- **`main` / `fast`** — An optimized implementation of Seam360GS that achieves **1.95–3.13× faster training** while maintaining rendering quality within **0.08 dB PSNR** of the original implementation on four benchmark scenes.
 
-> 🚀 **Approximately 2–2.5× faster training** with PSNR differences within 0.08 dB on [four benchmark scenes](#training-speed) — *bricks* and *center* (Ricoh360), *bar* and *canteen* (360Roam).
+> 🚀 **1.95–3.13× faster training** with PSNR differences within 0.08 dB on [four benchmark scenes](#training-speed) — *bricks* and *center* (Ricoh360), *bar* and *canteen* (360Roam).
 
 | Feature | Original (`iccv2025`) | Accelerated (`main`, `fast`) |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Both versions of Seam360GS use the same reconstruction method, training objectiv
 | Default training steps | 32,000 | 32,000 |
 | Training objectives | Original losses and masks | Same losses and masks |
 | Rendering quality | Reference | PSNR difference ≤ 0.08 dB |
-| Training speed | 1× | **~2–2.5×** |
+| Training speed | 1× | **1.95–3.13×** |
 | Compatible with checkpoints from either version | ✓ | ✓ |
 
 Small differences in floating-point arithmetic can affect the final model.
