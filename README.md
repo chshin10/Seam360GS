@@ -204,7 +204,7 @@ We trained each scene once per version for 32,000 steps on the same NVIDIA RTX 3
 | 360Roam | canteen | 43.9 | 18.3 | 2.40× | +0.052 |
 | 360Roam | bar | 75.8 | 26.9 | 2.82× | −0.025 |
 
-These paired runs are separate from the 21-scene validation below.
+The 21-scene validation below also uses the accelerated Ricoh360 `center` run from this benchmark.
 
 ## Local validation
 
@@ -212,10 +212,10 @@ We trained one model per scene for 32,000 steps on an RTX 3090 Ti using direct p
 
 | Dataset | Scenes | Test views | PSNR (dB) ↑ | SSIM ↑ | LPIPS (AlexNet) ↓ | Training time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ricoh360 | 11 | 550 | 26.885 | 0.8521 | 0.1070 | 30.2 min |
+| Ricoh360 | 11 | 550 | 26.876 | 0.8520 | 0.1070 | 30.2 min |
 | 360Roam | 10 | 353 | 26.186 | 0.8302 | 0.1432 | 21.7 min |
 
-The CUDA memory settings were introduced during validation. They were active for Ricoh360 `bricks` and all ten 360Roam scenes. The Ricoh360 `center` timing includes a pause for memory diagnostics.
+The CUDA memory settings were active for Ricoh360 `bricks` and `center` and for all ten 360Roam scenes.
 
 Training respects an existing PyTorch allocator configuration. By default, it groups similar allocation sizes and checks reserved memory every 100 steps. Above 8 GiB it releases unused cached blocks. Active tensors can still exceed this threshold.
 
